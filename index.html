@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пауки - Уворачивайся от паутины!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: white;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px #8b5cf6;
+        }
+
+        .controls-info {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .control {
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .control span {
+            font-weight: bold;
+            color: #fbbf24;
+        }
+
+        .game-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .player-field {
+            position: relative;
+            width: 250px;
+            height: 400px;
+            background: linear-gradient(180deg, #0f0f23 0%, #1a1a3e 100%);
+            border: 3px solid #4c1d95;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.3);
+        }
+
+        .player-label {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.2em;
+            font-weight: bold;
+            z-index: 10;
+            text-shadow: 0 0 10px currentColor;
+        }
+
+        .player-field:nth-child(1) .player-label { color: #ef4444; }
+        .player-field:nth-child(2) .player-label { color: #22c55e; }
+        .player-field:nth-child(3) .player-label { color: #3b82f6; }
+
+        .score {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5em;
+            z-index: 10;
+        }
+
+        .spider {
+            position: absolute;
+            bottom: 20px;
+            width: 50px;
+            height: 50px;
+            font-size: 40px;
+            text-align: center;
+            transition: left 0.05s ease-out;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));
+        }
+
+        .web {
+            position: absolute;
+            font-size: 30px;
+            text-align: center;
+            animation: fall linear;
+        }
+
+        @keyframes fall {
+            from { top: -40px; }
+            to { top: 420px; }
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(220, 38, 38, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: none;
+            z-index: 20;
+        }
+
+        .start-btn {
+            margin-top: 20px;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);
+        }
+
+        .winner-banner {
+            display: none;
+            margin-top: 20px;
+            padding: 20px 40px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border-radius: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #1a1a2e;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+    <h1>🕷️ Пауки vs Паутина 🕸️</h1>
+
+    <div class="controls-info">
+        <div class="control">Игрок 1: <span>A / D</span></div>
+        <div class="control">Игрок 2: <span>G / H</span></div>
+        <div class="control">Игрок 3: <span>◀️ / ▶️</span></div>
+    </div>
+
+    <div class="game-container">
+        <div class="player-field" id="field1">
+            <div class="player-label">Игрок 1</div>
+            <div class="score" id="score1">0</div>
+            <div class="spider" id="spider1">🕷️</div>
+            <div class="game-over" id="gameover1">ПРОИГРАЛ!</div>
+        </div>
+
+        <div class="player-field" id="field2">
+            <div class="player-label">Игрок 2</div>
+            <div class="score" id="score2">0</div>
+            <div class="spider" id="spider2">🕷️</div>
+            <div class="game-over" id="gameover2">ПРОИГРАЛ!</div>
+        </div>
+
+        <div class="player-field" id="field3">
+            <div class="player-label">Игрок 3</div>
+            <div class="score" id="score3">0</div>
+            <div class="spider" id="spider3">🕷️</div>
+            <div class="game-over" id="gameover3">ПРОИГРАЛ!</div>
+        </div>
+    </div>
+
+    <button class="start-btn" id="startBtn">🎮 НАЧАТЬ ИГРУ</button>
+    <div class="winner-banner" id="winnerBanner"></div>
+
+    <script>
+        const players = [
+            { id: 1, x: 100, alive: true, score: 0, leftKey: 'KeyA', rightKey: 'KeyD' },
+            { id: 2, x: 100, alive: true, score: 0, leftKey: 'KeyG', rightKey: 'KeyH' },
+            { id: 3, x: 100, alive: true, score: 0, leftKey: 'ArrowLeft', rightKey: 'ArrowRight' }
+        ];
+
+        const keys = {};
+        let gameRunning = false;
+        let gameLoop;
+        let webSpawnInterval;
+        let difficulty = 2000;
+
+        document.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            e.preventDefault();
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+        });
+
+        function moveSpiders() {
+            const speed = 8;
+            const fieldWidth = 250;
+            const spiderWidth = 50;
+
+            players.forEach(player => {
+                if (!player.alive) return;
+
+                if (keys[player.leftKey]) {
+                    player.x = Math.max(0, player.x - speed);
+                }
+                if (keys[player.rightKey]) {
+                    player.x = Math.min(fieldWidth - spiderWidth, player.x + speed);
+                }
+
+                document.getElementById(`spider${player.id}`).style.left = player.x + 'px';
+            });
+        }
+
+        function spawnWeb() {
+            players.forEach(player => {
+                if (!player.alive) return;
+
+                const web = document.createElement('div');
+                web.className = 'web';
+                web.innerHTML = '🕸️';
+                web.style.left = Math.random() * 200 + 'px';
+
+                const fallTime = 2 + Math.random() * 1.5;
+                web.style.animationDuration = fallTime + 's';
+
+                const field = document.getElementById(`field${player.id}`);
+                field.appendChild(web);
+
+                // Проверка столкновения
+                const checkCollision = setInterval(() => {
+                    if (!player.alive) {
+                        clearInterval(checkCollision);
+                        web.remove();
+                        return;
+                    }
+
+                    const webRect = web.getBoundingClientRect();
+                    const spiderRect = document.getElementById(`spider${player.id}`).getBoundingClientRect();
+
+                    if (webRect.bottom > spiderRect.top &&
+                        webRect.top < spiderRect.bottom &&
+                        webRect.right > spiderRect.left &&
+                        webRect.left < spiderRect.right) {
+
+                        player.alive = false;
+                        document.getElementById(`gameover${player.id}`).style.display = 'block';
+                        clearInterval(checkCollision);
+                        checkGameEnd();
+                    }
+
+                    // Паутина прошла - очки
+                    if (webRect.top > spiderRect.bottom + 50) {
+                        player.score += 10;
+                        document.getElementById(`score${player.id}`).textContent = player.score;
+                        clearInterval(checkCollision);
+                    }
+                }, 50);
+
+                setTimeout(() => {
+                    web.remove();
+                    clearInterval(checkCollision);
+                }, (fallTime + 0.5) * 1000);
+            });
+        }
+
+        function checkGameEnd() {
+            const alivePlayers = players.filter(p => p.alive);
+
+            if (alivePlayers.length <= 1) {
+                gameRunning = false;
+                clearInterval(gameLoop);
+                clearInterval(webSpawnInterval);
+
+                const banner = document.getElementById('winnerBanner');
+                if (alivePlayers.length === 1) {
+                    banner.innerHTML = `🏆 ПОБЕДИЛ ИГРОК ${alivePlayers[0].id}! 🏆<br>Очки: ${alivePlayers[0].score}`;
+                } else {
+                    // Найти игрока с максимальными очками
+                    const winner = players.reduce((a, b) => a.score > b.score ? a : b);
+                    banner.innerHTML = `🏆 ПОБЕДИЛ ИГРОК ${winner.id}! 🏆<br>Очки: ${winner.score}`;
+                }
+                banner.style.display = 'block';
+                document.getElementById('startBtn').textContent = '🔄 ИГРАТЬ СНОВА';
+            }
+        }
+
+        function startGame() {
+            // Сброс
+            players.forEach(player => {
+                player.x = 100;
+                player.alive = true;
+                player.score = 0;
+                document.getElementById(`spider${player.id}`).style.left = '100px';
+                document.getElementById(`score${player.id}`).textContent = '0';
+                document.getElementById(`gameover${player.id}`).style.display = 'none';
+            });
+
+            // Удалить всю паутину
+            document.querySelectorAll('.web').forEach(w => w.remove());
+
+            document.getElementById('winnerBanner').style.display = 'none';
+            document.getElementById('startBtn').textContent = '🎮 НАЧАТЬ ИГРУ';
+
+            gameRunning = true;
+            difficulty = 1500;
+
+            gameLoop = setInterval(moveSpiders, 16);
+
+            webSpawnInterval = setInterval(() => {
+                if (gameRunning) {
+                    spawnWeb();
+                    // Увеличение сложности
+                    if (difficulty > 500) {
+                        difficulty -= 50;
+                        clearInterval(webSpawnInterval);
+                        webSpawnInterval = setInterval(() => {
+                            if (gameRunning) spawnWeb();
+                        }, difficulty);
+                    }
+                }
+            }, difficulty);
+        }
+
+        document.getElementById('startBtn').addEventListener('click', startGame);
+    </script>
+</body>
+</html>
